@@ -1,0 +1,82 @@
+平头哥10.201.6.24
+账号：sensetime
+密码：Greatsense~111
+沐曦10.201.6.10
+账号：ailab
+密码：ailab@888
+
+# Step 1: 启动 Proxy 服务（监听 8000 端口）
+lmdeploy serve proxy \
+  --server-name 10.201.6.10 \
+  --server-port 8000 \
+  --routing-strategy "min_expected_latency" \
+  --serving-strategy DistServe \
+  --log-level INFO
+
+# Step 2: 启动 Prefill 服务（以 Qwen3-32B 为例）
+export SLIME_VISIBLE_DEVICES=mlx5_bond_0  # 启用 RDMA 网络
+
+lmdeploy serve api_server \
+  /datapool/tangzhiyi/data/Qwen3-32B \
+  --model-name pd_test \
+  --server-name 10.201.6.10 \
+  --server-port 23333 \
+  --role Prefill \
+  --proxy-url http://10.201.6.10:8000 \  # ✅ 指向本机 Proxy
+  --backend pytorch \
+  --device cuda \
+  --cache-block-seq-len 16 \
+  --tp 4
+
+# 启动 Decode 服务（Qwen3-32B，TP=4）
+export SLIME_VISIBLE_DEVICES=mlx5_bond_0  # 启用 RDMA 网络
+
+lmdeploy serve api_server \
+  /datapool/tangzhiyi/data/Qwen3-32B \
+  --model-name pd_test \
+  --server-name 10.201.6.24 \
+  --server-port 23333 \
+  --role Decode \
+  --proxy-url http://10.201.6.10:8000 \  # ✅ 指向 Prefill 节点的 Proxy
+  --backend pytorch \
+  --device maca \                        # ✅ AMD GPU 标识
+  --cache-block-seq-len 16 \
+  --tp 4 \
+  --eager-mode
+
+
+lmdeploy serve proxy --server-name 10.201.6.4 --server-port 8000 --routing-strategy "min_expected_latency" --serving-strategy DistServe --log-level INFO
+
+Prefill: ppu
+export SLIME_VISIBLE_DEVICES=mlx5_bond_0
+
+lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-32B --model-name pd_test --server-name 10.201.6.25 --server-port 23333 --role Prefill --proxy-url http://10.201.6.5:8000 --backend pytorch --device cuda --cache-block-seq-len 16 --tp 4
+
+
+lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-8B-Base --model-name pd_test --server-name 10.201.6.25 --server-port 23333 --role Prefill --proxy-url http://10.201.6.4:8000 --backend pytorch --device cuda --cache-block-seq-len 16 --tp 1
+
+Decode: maca
+export SLIME_VISIBLE_DEVICES=mlx5_bond_0
+
+lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-32B --server-name 10.201.6.5 --model-name pd_test --server-port 23333 --role Decode --proxy-url http://10.201.6.5:8000 --backend pytorch --device maca --cache-block-seq-len 16 --tp 4 
+
+lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-8B-Base --server-name 10.201.6.5 --model-name pd_test --server-port 23333 --role Decode --proxy-url http://10.201.6.4:8000 --backend pytorch --device maca --cache-block-seq-len 16 --tp 1 --eager-mode 
+
+
+
+lmdeploy serve proxy --server-name 10.201.6.4 --server-port 8000 --routing-strategy "min_expected_latency" --serving-strategy DistServe --log-level INFO
+
+Prefill: ppu
+export SLIME_VISIBLE_DEVICES=mlx5_bond_0
+
+lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-32B --model-name pd_test --server-name 10.201.6.25 --server-port 23333 --role Prefill --proxy-url http://10.201.6.5:8000 --backend pytorch --device cuda --cache-block-seq-len 16 --tp 4
+
+
+lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-8B-Base --model-name pd_test --server-name 10.201.6.25 --server-port 23333 --role Prefill --proxy-url http://10.201.6.4:8000 --backend pytorch --device cuda --cache-block-seq-len 16 --tp 1
+
+Decode: maca
+export SLIME_VISIBLE_DEVICES=mlx5_bond_0
+
+lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-32B --server-name 10.201.6.5 --model-name pd_test --server-port 23333 --role Decode --proxy-url http://10.201.6.5:8000 --backend pytorch --device maca --cache-block-seq-len 16 --tp 4 
+
+lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-8B-Base --server-name 10.201.6.5 --model-name pd_test --server-port 23333 --role Decode --proxy-url http://10.201.6.4:8000 --backend pytorch --device maca --cache-block-seq-len 16 --tp 1 --eager-mode 
