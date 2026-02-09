@@ -5,78 +5,22 @@
 账号：ailab
 密码：ailab@888
 
-# Step 1: 启动 Proxy 服务（监听 8000 端口）
-lmdeploy serve proxy \
-  --server-name 10.201.6.10 \
-  --server-port 8000 \
-  --routing-strategy "min_expected_latency" \
-  --serving-strategy DistServe \
-  --log-level INFO
-
-# Step 2: 启动 Prefill 服务（以 Qwen3-32B 为例）
-export SLIME_VISIBLE_DEVICES=mlx5_bond_0  # 启用 RDMA 网络
-
-lmdeploy serve api_server \
-  /datapool/tangzhiyi/data/Qwen3-32B \
-  --model-name pd_test \
-  --server-name 10.201.6.10 \
-  --server-port 23333 \
-  --role Prefill \
-  --proxy-url http://10.201.6.10:8000 \  # ✅ 指向本机 Proxy
-  --backend pytorch \
-  --device cuda \
-  --cache-block-seq-len 16 \
-  --tp 4
-
-# 启动 Decode 服务（Qwen3-32B，TP=4）
-export SLIME_VISIBLE_DEVICES=mlx5_bond_0  # 启用 RDMA 网络
-
-lmdeploy serve api_server \
-  /datapool/tangzhiyi/data/Qwen3-32B \
-  --model-name pd_test \
-  --server-name 10.201.6.24 \
-  --server-port 23333 \
-  --role Decode \
-  --proxy-url http://10.201.6.10:8000 \  # ✅ 指向 Prefill 节点的 Proxy
-  --backend pytorch \
-  --device maca \                        # ✅ AMD GPU 标识
-  --cache-block-seq-len 16 \
-  --tp 4 \
-  --eager-mode
+ssh root@10.140.158.149 -p 14124
 
 
-lmdeploy serve proxy --server-name 10.201.6.4 --server-port 8000 --routing-strategy "min_expected_latency" --serving-strategy DistServe --log-level INFO
+echo ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBPASSHVk783CXCrlSzMxEnMEUjaigqRtw8QculK5F58 liutong@PJNL100220288 >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
 
-Prefill: ppu
-export SLIME_VISIBLE_DEVICES=mlx5_bond_0
-
-lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-32B --model-name pd_test --server-name 10.201.6.25 --server-port 23333 --role Prefill --proxy-url http://10.201.6.5:8000 --backend pytorch --device cuda --cache-block-seq-len 16 --tp 4
-
-
-lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-8B-Base --model-name pd_test --server-name 10.201.6.25 --server-port 23333 --role Prefill --proxy-url http://10.201.6.4:8000 --backend pytorch --device cuda --cache-block-seq-len 16 --tp 1
-
-Decode: maca
-export SLIME_VISIBLE_DEVICES=mlx5_bond_0
-
-lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-32B --server-name 10.201.6.5 --model-name pd_test --server-port 23333 --role Decode --proxy-url http://10.201.6.5:8000 --backend pytorch --device maca --cache-block-seq-len 16 --tp 4 
-
-lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-8B-Base --server-name 10.201.6.5 --model-name pd_test --server-port 23333 --role Decode --proxy-url http://10.201.6.4:8000 --backend pytorch --device maca --cache-block-seq-len 16 --tp 1 --eager-mode 
+git config --global user.name "Liutong"
+git config --global user.email "liutong@pjlab.org.cn"
 
 
-
-lmdeploy serve proxy --server-name 10.201.6.4 --server-port 8000 --routing-strategy "min_expected_latency" --serving-strategy DistServe --log-level INFO
-
-Prefill: ppu
-export SLIME_VISIBLE_DEVICES=mlx5_bond_0
-
-lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-32B --model-name pd_test --server-name 10.201.6.25 --server-port 23333 --role Prefill --proxy-url http://10.201.6.5:8000 --backend pytorch --device cuda --cache-block-seq-len 16 --tp 4
-
-
-lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-8B-Base --model-name pd_test --server-name 10.201.6.25 --server-port 23333 --role Prefill --proxy-url http://10.201.6.4:8000 --backend pytorch --device cuda --cache-block-seq-len 16 --tp 1
-
-Decode: maca
-export SLIME_VISIBLE_DEVICES=mlx5_bond_0
-
-lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-32B --server-name 10.201.6.5 --model-name pd_test --server-port 23333 --role Decode --proxy-url http://10.201.6.5:8000 --backend pytorch --device maca --cache-block-seq-len 16 --tp 4 
-
-lmdeploy serve api_server /datapool/tangzhiyi/data/Qwen3-8B-Base --server-name 10.201.6.5 --model-name pd_test --server-port 23333 --role Decode --proxy-url http://10.201.6.4:8000 --backend pytorch --device maca --cache-block-seq-len 16 --tp 1 --eager-mode 
+钱老师，协调了这6台华为的机器可以给您这边分时复用，都是电信小集群中的裸机，ssh登录即可
+四台，root账号，密码：44U9MWeVwn3DI,vg3Z   
+10.201.20.50
+10.201.20.35
+10.201.20.30
+10.201.21.35
+两台，账号ailab，密码ailab@888
+10.201.6.51
+10.201.6.52
