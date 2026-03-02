@@ -153,3 +153,44 @@ curl -X POST "http://10.201.6.24:8000/v1/completions" \
 -d '{"model": "pd_test", "temperature":0, "prompt": "Shanghai is a city that ", "max_tokens": 128, "stream": false}'
 ```
 
+
+lmdeploy serve api_server \
+  /datapool/tangzhiyi/data/Qwen3-32B \
+  --model-name pd_test \
+  --server-name 10.201.6.25 \
+  --server-port 23333 \
+  --role Decode \
+  --proxy-url http://10.201.6.24:8000 \
+  --backend pytorch \
+  --device cuda \
+  --cache-block-seq-len 16 \
+  --tp 4
+
+
+MACA
+
+lmdeploy serve api_server \
+  /datapool/tangzhiyi/data/Qwen3-32B \
+  --model-name pd_test \
+  --server-name 10.201.6.1 \
+  --server-port 23333 \
+  --role Prefill \
+  --proxy-url http://10.201.6.24:8000 \
+  --backend pytorch \
+  --device maca \
+  --cache-block-seq-len 16 \
+  --tp 4
+
+ppu
+
+lmdeploy serve api_server \
+  /datapool/tangzhiyi/data/Qwen3-32B \
+  --model-name pd_test \
+  --server-name 10.201.6.25 \
+  --server-port 23333 \
+  --role Decode \
+  --proxy-url http://10.201.6.24:8000 \
+  --backend pytorch \
+  --device cuda \
+  --cache-block-seq-len 16 \
+  --tp 4
