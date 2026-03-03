@@ -136,5 +136,7 @@ lmdeploy serve api_server \
 curl -X POST "http://10.201.6.24:8000/v1/completions" \
 -H "Content-Type: application/json" \
 -d '{"model": "pd_test", "temperature":0, "prompt": "Shanghai is a city that ", "max_tokens": 128, "stream": false}'
+```
+![alt text](image.png)
 
 
