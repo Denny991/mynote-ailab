@@ -21,6 +21,29 @@ docker run -itd \
    --security-opt seccomp=unconfined \
    --security-opt apparmor=unconfined \
    -h "$(hostname)" \
+   --name lt_maca_proxy \
+   -v /mnt:/mnt \
+   -v /datapool:/datapool \
+   -v /var/run/docker.sock:/var/run/docker.sock \
+   -w /datapool/lt \
+   --entrypoint /bin/bash \
+   "crpi-4crprmm5baj1v8iv.cn-hangzhou.personal.cr.aliyuncs.com/lmdeploy_dlinfer/maca:latest"
+
+docker run -itd \
+   --privileged \
+   --ipc host \
+   --cap-add SYS_PTRACE \
+   --device=/dev/mem \
+   --device=/dev/dri \
+   --device=/dev/mxcd \
+   --device=/dev/infiniband \
+   --group-add video \
+   --network=host \
+   --shm-size 400g \
+   --ulimit memlock=-1 \
+   --security-opt seccomp=unconfined \
+   --security-opt apparmor=unconfined \
+   -h "$(hostname)" \
    --name lt_maca \
    -v /mnt:/mnt \
    -v /datapool:/datapool \
@@ -28,6 +51,7 @@ docker run -itd \
    -w /datapool/lt \
    --entrypoint /bin/bash \
    "crpi-4crprmm5baj1v8iv.cn-hangzhou.personal.cr.aliyuncs.com/lmdeploy_dlinfer/maca:latest"
+
 ```
 
 ### 1.3 容器内部操作
@@ -60,7 +84,7 @@ docker load -i /datapool/lt/llm_ppu_image.tar
 ### 2.2 启动ppu 容器
 ```
 docker run --privileged=true \
-  --name lt_hetero \
+  --name lt_ppu \
   --device=/dev/alixpu_ppu0 \
   --device=/dev/alixpu_ppu1 \
   --device=/dev/alixpu \
@@ -74,7 +98,7 @@ docker run --privileged=true \
   -v /mnt:/mnt \
   -v /datapool:/datapool \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  -w /datapool/tangzhiyi/hetero_ppu \
+  -w /datapool/lt \
   v1.5.2-pytorch2.6.0-ubuntu24.04-cuda12.6-vllm0.8.5-py312:v1
 ```
 
