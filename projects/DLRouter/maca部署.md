@@ -1,3 +1,8 @@
+
+## 部署
+
+```shell
+
 docker run -itd \
    --privileged \
    --ipc host \
@@ -45,10 +50,10 @@ docker run -itd \
    "crpi-4crprmm5baj1v8iv.cn-hangzhou.personal.cr.aliyuncs.com/lmdeploy_dlinfer/maca:latest"
 
 
-
+# 镜像
 cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.14.0-maca.ai3.5.3.102-torch2.8-py312-ubuntu22.04-amd64
 
-```shell
+
 docker run -itd \
    --privileged \
    --ipc host \
@@ -117,5 +122,6 @@ curl http://10.201.6.10:8000/v1/chat/completions \
     "tool_choice": "none"
   }'
 
+```
 
 ![alt text](image.png)

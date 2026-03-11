@@ -42,7 +42,7 @@ sequenceDiagram
 ```
 
 
-![Alt text](image-3.png)
+![Alt text](../../assets/images/image-3.png)
 
 
 
@@ -90,7 +90,7 @@ DecodeWorker的选择是基于一个成本函数来计算的，主要考虑以�
    - 评估每个worker的当前活跃序列数量
    - 考虑每个worker的可用资源和处理能力
 
-![Alt text](image-2.png)
+![Alt text](../../assets/images/image-2.png)
 
 ---
 
@@ -137,4 +137,3 @@ KVBM 在整个流程中提供端到端支持：
 - D 端（Decode）：
   - 在 NIXL 传输发起前，预先在本地 GPU 显存中分配好目标空间（“挖坑”）；
   - 确保远程 KV 块可直接落位，避免额外内存拷贝或碎片整理。
-
