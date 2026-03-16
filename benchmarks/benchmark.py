@@ -72,7 +72,7 @@ async def async_request_openai_completions(
             "max_tokens": request_func_input.output_len,
             # "max_tokens": 2048,
             "ignore_eos": True,
-            "stream": False
+            "stream": True
     	}
         output = RequestFuncOutput()
         output.prompt_len = request_func_input.prompt_len
@@ -103,10 +103,12 @@ async def async_request_openai_completions(
                             pass
                         else:
                             data = json.loads(chunk)
-                            # NOTE: Some completion API might have a last
-                            # usage summary response without a token so we
-                            # want to check a token was generated
-                            if data["choices"][0]["message"]["content"]:
+                            # Support both streaming (delta) and non-streaming (message) formats
+                            # For reasoning models like kimi-k2.5, text may be in "reasoning" instead of "content"
+                            choice = data["choices"][0]
+                            delta = choice.get("delta") or choice.get("message") or {}
+                            token_text = delta.get("content") or delta.get("reasoning") or ""
+                            if token_text:
                                 timestamp = time.perf_counter()
                                 # First token
                                 if ttft == 0.0:
@@ -116,7 +118,7 @@ async def async_request_openai_completions(
                                 else:
                                     output.itl.append(timestamp - most_recent_timestamp)
                                 most_recent_timestamp = timestamp
-                                generated_text += data["choices"][0]["message"]["content"]
+                                generated_text += token_text
                                 output_len = (data.get("usage") or {}).get(
                                     "completion_tokens", output_len
                                 )
